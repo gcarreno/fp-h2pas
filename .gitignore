@@ -2,6 +2,7 @@
 /bin
 /research
 /.github
+/AGENTS.md
 
 # Compiled l10n files: .mo should be ignored
 *.mo
