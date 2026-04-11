@@ -162,57 +162,13 @@ begin
 end;
 
 function TFPH2PasClang.Execute: string;
-const
-  BufferSize = 4096;
 var
-  Buffer: array[0..BufferSize - 1] of Byte;
-  BytesRead: LongInt;
-  Index: Integer;
-  OutputStream: TMemoryStream;
-  ProcessHandle: TProcess;
+  CommandSucceeded: Boolean;
 begin
-  ProcessHandle := TProcess.Create(nil);
-  OutputStream := TMemoryStream.Create;
-  try
-    ProcessHandle.Executable := ResolveExecutable;
-    ProcessHandle.Options := [poUsePipes, poStderrToOutPut];
-    for Index := Low(FArguments) to High(FArguments) do
-      ProcessHandle.Parameters.Add(FArguments[Index]);
-
-    ProcessHandle.Execute;
-    repeat
-      while ProcessHandle.Output.NumBytesAvailable > 0 do
-      begin
-        BytesRead := ProcessHandle.Output.Read(Buffer, SizeOf(Buffer));
-        if BytesRead > 0 then
-          OutputStream.WriteBuffer(Buffer, BytesRead);
-      end;
-
-      if not ProcessHandle.Running then
-        Break;
-      Sleep(10);
-    until False;
-
-    while ProcessHandle.Output.NumBytesAvailable > 0 do
-    begin
-      BytesRead := ProcessHandle.Output.Read(Buffer, SizeOf(Buffer));
-      if BytesRead > 0 then
-        OutputStream.WriteBuffer(Buffer, BytesRead);
-    end;
-
-    SetLength(Result, OutputStream.Size);
-    if OutputStream.Size > 0 then
-    begin
-      OutputStream.Position := 0;
-      OutputStream.ReadBuffer(Result[1], OutputStream.Size);
-    end;
-
-    if ProcessHandle.ExitStatus <> 0 then
-      raise EFPH2PasClang.Create(Trim(Result));
-  finally
-    OutputStream.Free;
-    ProcessHandle.Free;
-  end;
+  CommandSucceeded := RunCommand(ResolveExecutable, FArguments, Result,
+    [poStderrToOutPut]);
+  if not CommandSucceeded then
+    raise EFPH2PasClang.Create(Trim(Result));
 end;
 
 end.
