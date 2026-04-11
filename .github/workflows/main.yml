@@ -1,11 +1,17 @@
 name: fp-h2pas
 
+defaults:
+  run:
+    shell: bash
+
 on:
   pull_request:
     paths-ignore:
       - 'README.md'
       - 'LICENSE'
       - 'CHANGELOG.md'
+      - 'CONTRIBUTING.md'
+      - 'SECURITY.md'
   push:
     branches:
       - main
@@ -15,6 +21,8 @@ on:
       - 'README.md'
       - 'LICENSE'
       - 'CHANGELOG.md'
+      - 'CONTRIBUTING.md'
+      - 'SECURITY.md'
   workflow_dispatch:
 
 permissions:
@@ -35,14 +43,18 @@ jobs:
           lazarus-version: stable
           with-cache: false
 
-      - name: Build main binary
-        run: make build
+      - name: Build binaries
+        run: |
+          make build
+          make build-test
 
-      - name: Upload main binary
+      - name: Upload build artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: fp-h2pas-linux-x86_64
-          path: bin/fp_h2pas
+          name: fp-h2pas-build-linux-x86_64
+          path: |
+            bin/fp_h2pas
+            bin/fp_h2pas_test_cli
           if-no-files-found: error
 
   test:
@@ -54,29 +66,20 @@ jobs:
       - name: Checkout source
         uses: actions/checkout@v4
 
-      - name: Install Lazarus
-        uses: gcarreno/setup-lazarus@v3
-        with:
-          lazarus-version: stable
-          with-cache: false
-
-      - name: Install clang
+      - name: Install test dependencies
         run: |
           sudo apt-get update
           sudo apt-get install -y clang
 
-      - name: Download main binary
+      - name: Download build artifacts
         uses: actions/download-artifact@v4
         with:
-          name: fp-h2pas-linux-x86_64
-          path: bin
-
-      - name: Build test runner
-        run: make build-test
+          name: fp-h2pas-build-linux-x86_64
+          path: .
 
       - name: Run test suite
         run: |
-          chmod +x bin/fp_h2pas
+          chmod +x bin/fp_h2pas bin/fp_h2pas_test_cli
           ./bin/fp_h2pas_test_cli
 
   release:
@@ -95,20 +98,15 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Install Lazarus
-        uses: gcarreno/setup-lazarus@v3
+      - name: Download build artifacts
+        uses: actions/download-artifact@v4
         with:
-          lazarus-version: stable
-          with-cache: false
-
-      - name: Install release dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y clang
+          name: fp-h2pas-build-linux-x86_64
+          path: .
 
       - name: Build release artifacts
         run: |
-          make clean
+          chmod +x bin/fp_h2pas
           make dist
 
       - name: Generate release notes
