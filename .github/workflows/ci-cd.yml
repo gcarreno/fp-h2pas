@@ -25,7 +25,7 @@ jobs:
         uses: gcarreno/setup-lazarus@v3
         with:
           lazarus-version: stable
-          with-cache: true
+          with-cache: false
 
       - name: Install clang
         run: |
@@ -53,7 +53,7 @@ jobs:
         uses: gcarreno/setup-lazarus@v3
         with:
           lazarus-version: stable
-          with-cache: true
+          with-cache: false
 
       - name: Install release dependencies
         run: |
