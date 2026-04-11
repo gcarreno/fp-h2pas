@@ -3,6 +3,7 @@
 /research
 /.github
 /AGENTS.md
+/.codex
 
 # Compiled l10n files: .mo should be ignored
 *.mo

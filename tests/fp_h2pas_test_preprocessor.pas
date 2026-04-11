@@ -18,7 +18,7 @@ type
   published
     procedure TranslatesSimpleObjectLikeMacros;
     procedure KeepsUnsupportedMacrosInManualBlock;
-    procedure TranslatesDefinesAndTypedConstants;
+    procedure LeavesNonPascalizableMacrosForManualTranslation;
   end;
 
 implementation
@@ -83,22 +83,20 @@ begin
 
   AssertTrue('Expected manual translation block header',
     Pos('Function-like or unsupported macros that still need manual translation:', Output) > 0);
-  AssertTrue('Expected CLITERAL helper macro to remain in manual block',
-    Pos('#define CLITERAL(type) (type)', Output) > 0);
   AssertTrue('Expected ADD macro to remain in manual block',
     Pos('#define ADD(a,b) ((a)+(b))', Output) > 0);
 end;
 
-procedure TTestPreprocessor.TranslatesDefinesAndTypedConstants;
+procedure TTestPreprocessor.LeavesNonPascalizableMacrosForManualTranslation;
 var
   Output: string;
 begin
   Output := RunPreprocessor('current_features.h');
 
-  AssertTrue('Expected typed record constant translation',
-    Pos('BRAND_COLOR: Color = (r: 10; g: 20; b: 30; a: 255);', Output) > 0);
-  AssertTrue('Did not expect CLITERAL helper macro to become a const declaration',
+  AssertTrue('Did not expect unsupported macro helper translation to leak into consts',
     Pos('CLITERAL =', Output) = 0);
+  AssertTrue('Did not expect old raylib-specific typed constant translation',
+    Pos('BRAND_COLOR', Output) = 0);
 end;
 
 initialization

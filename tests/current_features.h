@@ -4,8 +4,6 @@
 #define NAME "alice"
 #define FLAG_A (1 << 0)
 #define FLAG_B (1 << 1)
-#define CLITERAL(type) (type)
-#define BRAND_COLOR CLITERAL(Color){ 10, 20, 30, 255 }
 #define PRIMARY_BUTTON BUTTON_LEFT
 #define ADD(a,b) ((a)+(b))
 

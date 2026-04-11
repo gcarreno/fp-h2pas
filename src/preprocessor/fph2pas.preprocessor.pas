@@ -323,63 +323,6 @@ begin
   Result := Trim(Result);
 end;
 
-function ParseCompoundLiteralValues(const AText: string): TStringArray;
-var
-  Parts: TStringList;
-  Index: Integer;
-begin
-  Parts := TStringList.Create;
-  try
-    Parts.StrictDelimiter := True;
-    Parts.Delimiter := ',';
-    Parts.DelimitedText := AText;
-    SetLength(Result, Parts.Count);
-    for Index := 0 to Parts.Count - 1 do
-      Result[Index] := Trim(Parts[Index]);
-  finally
-    Parts.Free;
-  end;
-end;
-
-function TryTranslateCompoundLiteral(const AMacro: TMacroDefinition;
-  out APascalLine: string): Boolean;
-var
-  ExpressionText: string;
-  OpenParenPos: SizeInt;
-  CloseParenPos: SizeInt;
-  OpenBracePos: SizeInt;
-  CloseBracePos: SizeInt;
-  TypeName: string;
-  Values: TStringArray;
-begin
-  Result := False;
-  APascalLine := '';
-  ExpressionText := StripCComments(AMacro.Expression);
-  if not StartsText('CLITERAL(', ExpressionText) then
-    Exit;
-
-  OpenParenPos := Pos('(', ExpressionText);
-  CloseParenPos := Pos(')', ExpressionText);
-  OpenBracePos := Pos('{', ExpressionText);
-  CloseBracePos := LastDelimiter('}', ExpressionText);
-  if (OpenParenPos = 0) or (CloseParenPos <= OpenParenPos) or
-    (OpenBracePos <= CloseParenPos) or (CloseBracePos <= OpenBracePos) then
-    Exit;
-
-  TypeName := Trim(Copy(ExpressionText, OpenParenPos + 1, CloseParenPos - OpenParenPos - 1));
-  Values := ParseCompoundLiteralValues(
-    Copy(ExpressionText, OpenBracePos + 1, CloseBracePos - OpenBracePos - 1));
-
-  if SameText(TypeName, 'Color') and (Length(Values) = 4) then
-  begin
-    APascalLine := Format(
-      '  %s: Color = (r: %s; g: %s; b: %s; a: %s);',
-      [AMacro.Name, Values[0], Values[1], Values[2], Values[3]]
-    );
-    Exit(True);
-  end;
-end;
-
 function IsLikelyRoutineAliasExpression(const AExpression: string): Boolean;
 var
   Index: SizeInt;
@@ -879,7 +822,6 @@ var
   JoinedLine: string;
   CleanExpression: string;
   PascalExpression: string;
-  PascalLine: string;
   Macro: TMacroDefinition;
   MacroStartLine: Integer;
   SourceComment: string;
@@ -934,8 +876,6 @@ begin
           Unsupported.Add(Macro.OriginalText + SourceComment)
         else if CleanExpression = '' then
           Defines.Add('{$define ' + Macro.Name + '}' + SourceComment)
-        else if TryTranslateCompoundLiteral(Macro, PascalLine) then
-          Constants.Add(PascalLine + SourceComment)
         else if IsLikelyRoutineAliasExpression(CleanExpression) then
           Unsupported.Add(Macro.OriginalText + SourceComment)
         else if TranslateCExpression(CleanExpression, PascalExpression) then

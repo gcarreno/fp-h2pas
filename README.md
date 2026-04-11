@@ -76,8 +76,8 @@ function sum_ints(left: MyInt; right: MyInt): cint; cdecl;
   external 'current_features' name 'sum_ints'; // current_features.h:52:5
 
 const
-  FOO = 42;                                       // current_features.h:3
-  BRAND_COLOR: Color = (r: 10; g: 20; b: 30; a: 255); // current_features.h:8
+  FOO = 42;           // current_features.h:3
+  FLAG_A = (1 shl 0); // current_features.h:5
 ```
 
 ## Notes

@@ -128,8 +128,8 @@ begin
         Pos('unit fp_h2pas_current_features_generated;', GeneratedSource.Text) > 0);
       AssertTrue('Expected custom library name in generated output',
         Pos('external ''customlib'' name ''add'';', GeneratedSource.Text) > 0);
-      AssertTrue('Expected translated typed constant in generated output',
-        Pos('BRAND_COLOR: Color = (r: 10; g: 20; b: 30; a: 255);', GeneratedSource.Text) > 0);
+      AssertTrue('Did not expect raylib-specific CLITERAL translation in generated output',
+        Pos('BRAND_COLOR', GeneratedSource.Text) = 0);
     finally
       GeneratedSource.Free;
     end;
