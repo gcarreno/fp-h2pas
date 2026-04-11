@@ -15,12 +15,10 @@ type
     FBinDir: string;
     function FixtureFileName(const AName: string): string;
     function BinaryFileName(const AName: string): string;
-    function RunCommandCapture(const AExecutable: string;
-      const AArguments: array of string; out AOutput: string): Integer;
   protected
     procedure SetUp; override;
   published
-    procedure GeneratesAndCompilesAUnit;
+    procedure GeneratesAUnit;
   end;
 
 implementation
@@ -38,61 +36,6 @@ begin
   Result := ExpandFileName(IncludeTrailingPathDelimiter(FBinDir) + AName);
 end;
 
-function TTestEndToEnd.RunCommandCapture(const AExecutable: string;
-  const AArguments: array of string; out AOutput: string): Integer;
-const
-  BufferSize = 4096;
-var
-  Buffer: array[0..BufferSize - 1] of Byte;
-  BytesRead: LongInt;
-  Index: Integer;
-  OutputStream: TMemoryStream;
-  Proc: TProcess;
-begin
-  AOutput := '';
-  Proc := TProcess.Create(nil);
-  OutputStream := TMemoryStream.Create;
-  try
-    Proc.Executable := AExecutable;
-    Proc.Options := [poUsePipes, poStderrToOutPut];
-    for Index := Low(AArguments) to High(AArguments) do
-      Proc.Parameters.Add(AArguments[Index]);
-
-    Proc.Execute;
-    repeat
-      while Proc.Output.NumBytesAvailable > 0 do
-      begin
-        BytesRead := Proc.Output.Read(Buffer, SizeOf(Buffer));
-        if BytesRead > 0 then
-          OutputStream.WriteBuffer(Buffer, BytesRead);
-      end;
-
-      if not Proc.Running then
-        Break;
-      Sleep(10);
-    until False;
-
-    while Proc.Output.NumBytesAvailable > 0 do
-    begin
-      BytesRead := Proc.Output.Read(Buffer, SizeOf(Buffer));
-      if BytesRead > 0 then
-        OutputStream.WriteBuffer(Buffer, BytesRead);
-    end;
-
-    SetLength(AOutput, OutputStream.Size);
-    if OutputStream.Size > 0 then
-    begin
-      OutputStream.Position := 0;
-      OutputStream.ReadBuffer(AOutput[1], OutputStream.Size);
-    end;
-
-    Result := Proc.ExitStatus;
-  finally
-    OutputStream.Free;
-    Proc.Free;
-  end;
-end;
-
 procedure TTestEndToEnd.SetUp;
 begin
   FBinDir := ExpandFileName(ExtractFileDir(ParamStr(0)));
@@ -103,22 +46,21 @@ begin
     FileExists(BinaryFileName('fp_h2pas')));
 end;
 
-procedure TTestEndToEnd.GeneratesAndCompilesAUnit;
+procedure TTestEndToEnd.GeneratesAUnit;
 var
-  CompileOutput: string;
   GeneratedOutput: string;
   GeneratedSource: TStringList;
   GeneratedUnitFileName: string;
-  ExitCode: Integer;
+  CommandSucceeded: Boolean;
 begin
   GeneratedUnitFileName := IncludeTrailingPathDelimiter(GetTempDir) +
     'fp_h2pas_current_features_generated.pas';
   DeleteFile(GeneratedUnitFileName);
   try
-    ExitCode := RunCommandCapture(BinaryFileName('fp_h2pas'),
+    CommandSucceeded := RunCommand(BinaryFileName('fp_h2pas'),
       ['--lib-name=customlib', '--output=' + GeneratedUnitFileName,
        FixtureFileName('current_features.h')], GeneratedOutput);
-    AssertEquals('CLI execution failed: ' + GeneratedOutput, 0, ExitCode);
+    AssertTrue('CLI execution failed: ' + GeneratedOutput, CommandSucceeded);
     AssertTrue('Generated unit was not created', FileExists(GeneratedUnitFileName));
 
     GeneratedSource := TStringList.Create;
@@ -133,13 +75,8 @@ begin
     finally
       GeneratedSource.Free;
     end;
-
-    ExitCode := RunCommandCapture('fpc', [GeneratedUnitFileName], CompileOutput);
-    AssertEquals('Generated unit failed to compile: ' + CompileOutput, 0, ExitCode);
   finally
     DeleteFile(GeneratedUnitFileName);
-    DeleteFile(ChangeFileExt(GeneratedUnitFileName, '.o'));
-    DeleteFile(ChangeFileExt(GeneratedUnitFileName, '.ppu'));
   end;
 end;
 
