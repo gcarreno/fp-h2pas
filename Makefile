@@ -9,12 +9,15 @@ DIST_BASENAME := fp-h2pas-$(VERSION)-linux-x86_64
 DIST_ARCHIVE := $(DIST_DIR)/$(DIST_BASENAME).tar.gz
 DIST_CHECKSUM := $(DIST_ARCHIVE).sha256
 
-.PHONY: all clean build build-test test dist check-lazbuild
+.PHONY: all clean build build-test test dist check-lazbuild check-binary
 
 all: build
 
 check-lazbuild:
 	@test -n "$(LAZBUILD)" || { echo "lazbuild not found in PATH"; exit 1; }
+
+check-binary:
+	@test -f "$(BINARY)" || { echo "$(BINARY) not found; run make build first"; exit 1; }
 
 build: check-lazbuild
 	"$(LAZBUILD)" -B --bm=Release "$(PROJECT)"
@@ -22,7 +25,7 @@ build: check-lazbuild
 build-test: check-lazbuild
 	"$(LAZBUILD)" -B --bm=Release "$(TEST_PROJECT)"
 
-dist: build
+dist: check-binary
 	mkdir -p "$(DIST_DIR)"
 	tar -czf "$(DIST_ARCHIVE)" \
 		LICENSE \
