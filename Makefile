@@ -3,8 +3,11 @@ PROJECT := src/fp_h2pas.lpi
 BINARY := bin/fp_h2pas
 TEST_PROJECT := tests/fp_h2pas_test_cli.lpi
 TEST_BINARY := bin/fp_h2pas_test_cli
+DIST_DIR := dist
+DIST_ARCHIVE := $(DIST_DIR)/fp-h2pas-linux-x86_64.tar.gz
+DIST_CHECKSUM := $(DIST_ARCHIVE).sha256
 
-.PHONY: all clean build build-test test check-lazbuild
+.PHONY: all clean build build-test test dist check-lazbuild
 
 all: build
 
@@ -17,9 +20,18 @@ build: check-lazbuild
 build-test: check-lazbuild
 	"$(LAZBUILD)" -B --bm=Release "$(TEST_PROJECT)"
 
+dist: build
+	mkdir -p "$(DIST_DIR)"
+	tar -czf "$(DIST_ARCHIVE)" \
+		LICENSE \
+		README.md \
+		"$(BINARY)"
+	sha256sum "$(DIST_ARCHIVE)" > "$(DIST_CHECKSUM)"
+
 clean:
 	find bin -maxdepth 1 -type f -delete 2>/dev/null || true
 	rm -rf bin/lib
+	rm -rf "$(DIST_DIR)"
 
 test: build build-test
 	./"$(TEST_BINARY)"

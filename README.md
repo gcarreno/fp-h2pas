@@ -1,4 +1,5 @@
 # fp-h2pas
+[![CI/CD](https://github.com/gcarreno/fp-h2pas/actions/workflows/ci-cd.yml/badge.svg)](https://github.com/gcarreno/fp-h2pas/actions/workflows/ci-cd.yml)
 
 `fp-h2pas` converts C header files into compilable Object Pascal units. It runs `clang` twice: once for preprocessor output and once for a filtered JSON AST, then combines both translations into a single unit.
 
