@@ -1,8 +1,9 @@
 # Project specific
-/bin
-/research
-/AGENTS.md
 /.codex
+/research
+/bin
+/dist
+/AGENTS.md
 
 # Compiled l10n files: .mo should be ignored
 *.mo
