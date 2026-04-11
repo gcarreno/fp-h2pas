@@ -3,8 +3,10 @@ PROJECT := src/fp_h2pas.lpi
 BINARY := bin/fp_h2pas
 TEST_PROJECT := tests/fp_h2pas_test_cli.lpi
 TEST_BINARY := bin/fp_h2pas_test_cli
+VERSION ?= $(shell git describe --tags --abbrev=0 2>/dev/null || echo v0.0.0)
 DIST_DIR := dist
-DIST_ARCHIVE := $(DIST_DIR)/fp-h2pas-linux-x86_64.tar.gz
+DIST_BASENAME := fp-h2pas-$(VERSION)-linux-x86_64
+DIST_ARCHIVE := $(DIST_DIR)/$(DIST_BASENAME).tar.gz
 DIST_CHECKSUM := $(DIST_ARCHIVE).sha256
 
 .PHONY: all clean build build-test test dist check-lazbuild

@@ -1,20 +1,53 @@
-name: CI/CD
+name: fp-h2pas
 
 on:
   pull_request:
+    paths-ignore:
+      - 'README.md'
+      - 'LICENSE'
+      - 'CHANGELOG.md'
   push:
     branches:
       - main
     tags:
       - 'v*'
+    paths-ignore:
+      - 'README.md'
+      - 'LICENSE'
+      - 'CHANGELOG.md'
   workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Install Lazarus
+        uses: gcarreno/setup-lazarus@v3
+        with:
+          lazarus-version: stable
+          with-cache: false
+
+      - name: Build main binary
+        run: make build
+
+      - name: Upload main binary
+        uses: actions/upload-artifact@v4
+        with:
+          name: fp-h2pas-linux-x86_64
+          path: bin/fp_h2pas
+          if-no-files-found: error
+
   test:
-    name: Build And Test
+    name: Test
+    needs: build
     runs-on: ubuntu-latest
 
     steps:
@@ -32,13 +65,26 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y clang
 
+      - name: Download main binary
+        uses: actions/download-artifact@v4
+        with:
+          name: fp-h2pas-linux-x86_64
+          path: bin
+
+      - name: Build test runner
+        run: make build-test
+
       - name: Run test suite
-        run: make test
+        run: |
+          chmod +x bin/fp_h2pas
+          ./bin/fp_h2pas_test_cli
 
   release:
     name: Create Release
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: test
+    needs:
+      - build
+      - test
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -81,6 +127,6 @@ jobs:
           name: fp-h2pas ${{ github.ref_name }}
           body_path: ${{ steps.git_cliff.outputs.changelog }}
           files: |
-            dist/fp-h2pas-linux-x86_64.tar.gz
-            dist/fp-h2pas-linux-x86_64.tar.gz.sha256
+            dist/*.tar.gz
+            dist/*.tar.gz.sha256
           fail_on_unmatched_files: true

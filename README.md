@@ -1,5 +1,19 @@
 # fp-h2pas
-[![CI/CD](https://github.com/gcarreno/fp-h2pas/actions/workflows/ci-cd.yml/badge.svg)](https://github.com/gcarreno/fp-h2pas/actions/workflows/ci-cd.yml)
+[![CI/CD](https://github.com/gcarreno/fp-h2pas/actions/workflows/main.yml/badge.svg)](https://github.com/gcarreno/fp-h2pas/actions)
+[![Last Commit](https://img.shields.io/github/last-commit/gcarreno/fp-h2pas?logo=github)](https://github.com/gcarreno/fp-h2pas)
+![Commits Since Last Release](https://img.shields.io/github/commits-since/gcarreno/fp-h2pas/latest?logo=github)
+![Contributors](https://img.shields.io/github/contributors/gcarreno/fp-h2pas?logo=github)
+[![License](https://img.shields.io/github/license/gcarreno/fp-h2pas?logo=github)](https://github.com/gcarreno/fp-h2pas/blob/main/LICENSE)
+[![Latest Release](https://img.shields.io/github/v/release/gcarreno/fp-h2pas?label=latest%20release&logo=github)](https://github.com/gcarreno/fp-h2pas/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/gcarreno/fp-h2pas/total?logo=github)](https://github.com/gcarreno/fp-h2pas/releases)
+
+> [!IMPORTANT]
+> This utility has been completely done via the `codex` CLI utility.\
+> This is still a very early version of this utility that has not yet had a good pair of human eyes looking into it.\
+> Please use at your own risk.
+
+> [!NOTE]
+> Since I'm not really an expert in this subject, all help is welcomed and even encouraged!!
 
 `fp-h2pas` converts C header files into compilable Object Pascal units. It runs `clang` twice: once for preprocessor output and once for a filtered JSON AST, then combines both translations into a single unit.
 
