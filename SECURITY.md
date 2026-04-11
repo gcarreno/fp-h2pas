@@ -7,8 +7,9 @@ security updates.
 
 | Version | Supported          |
 | ------- | ------------------ |
-| 0.0.1   | :x:                |
-| 0.0.2   | :x:                |
+| v0.0.1  | :x:                |
+| v0.0.2  | :x:                |
+| v0.0.3  | :x:                |
 
 ## Reporting a Vulnerability
 
