@@ -1,5 +1,6 @@
 # fp-h2pas
 [![CI/CD](https://github.com/gcarreno/fp-h2pas/actions/workflows/main.yml/badge.svg)](https://github.com/gcarreno/fp-h2pas/actions)
+[![Supports Linux](https://img.shields.io/badge/support-Linux-yellow?logo=Linux)](https://github.com/gcarreno/fp-h2pas/releases/latest)
 [![Last Commit](https://img.shields.io/github/last-commit/gcarreno/fp-h2pas?logo=github)](https://github.com/gcarreno/fp-h2pas)
 ![Commits Since Last Release](https://img.shields.io/github/commits-since/gcarreno/fp-h2pas/latest?logo=github)
 ![Contributors](https://img.shields.io/github/contributors/gcarreno/fp-h2pas?logo=github)
